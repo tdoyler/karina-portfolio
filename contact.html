@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Karina</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><text x='16' y='24' font-family='Georgia%2C serif' font-size='22' fill='%23fff' text-anchor='middle'>K</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Pinyon+Script&family=Viaoda+Libre&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 200;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: transparent;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav a {
+      color: var(--white);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      opacity: 1;
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      padding: 9rem 2rem 3.5rem;
+      text-align: center;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      margin-bottom: 1.2rem;
+      font-weight: 300;
+    }
+
+    .page-header h1 {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 0.8rem;
+    }
+
+    .page-header .subtitle {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.3rem, 3.5vw, 2rem);
+      opacity: 0.7;
+      letter-spacing: 0.02em;
+    }
+
+    .header-divider {
+      width: 40px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 2.5rem auto 0;
+    }
+
+    /* ── Form Section ── */
+    .contact-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4.5rem 2rem 6rem;
+    }
+
+    .contact-form {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    /* Field */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .field label {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 300;
+      opacity: 0.45;
+      margin-bottom: 0.75rem;
+      transition: opacity 0.2s ease;
+    }
+
+    .field:focus-within label {
+      opacity: 0.9;
+    }
+
+    .field input,
+    .field textarea {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 300;
+      padding: 0.6rem 0 0.9rem;
+      width: 100%;
+      outline: none;
+      border-radius: 0;
+      -webkit-appearance: none;
+      transition: border-color 0.25s ease;
+      caret-color: var(--white);
+    }
+
+    .field textarea {
+      resize: none;
+      height: 130px;
+      line-height: 1.75;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+      font-weight: 300;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-bottom-color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Underline animation */
+    .field::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--white);
+      transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      pointer-events: none;
+    }
+
+    .field:focus-within::after {
+      width: 100%;
+    }
+
+    /* Submit */
+    .submit-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      margin-top: 0.5rem;
+    }
+
+    .btn-submit {
+      background: var(--white);
+      color: var(--black);
+      border: 1px solid var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.9rem 2.8rem;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+      -webkit-appearance: none;
+      border-radius: 0;
+    }
+
+    .btn-submit:hover {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .btn-submit:focus-visible {
+      outline: 1px solid rgba(255, 255, 255, 0.6);
+      outline-offset: 3px;
+    }
+
+    /* Thank-you message */
+    .thankyou {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+      padding: 2rem 0;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .thankyou.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .thankyou-script {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      opacity: 0.9;
+      line-height: 1.3;
+    }
+
+    .thankyou-sub {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      font-weight: 300;
+    }
+
+    /* ── Instagram ── */
+    .social-wrap {
+      margin-top: 5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .social-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      font-weight: 300;
+    }
+
+    .instagram-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      opacity: 0.55;
+      transition: opacity 0.2s ease;
+      text-decoration: none;
+    }
+
+    .instagram-link:hover {
+      opacity: 1;
+    }
+
+    .instagram-link svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      font-weight: 300;
+    }
+
+    /* ── Contact Details ── */
+    .contact-details {
+      text-align: center;
+      padding: 0 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .contact-email {
+      font-family: 'DM Sans', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      text-decoration: none;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+
+    .contact-email:hover {
+      opacity: 1;
+    }
+
+    .contact-location {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.35;
+      font-weight: 300;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav {
+        justify-content: center;
+        padding: 1.2rem 1.5rem;
+      }
+
+      nav ul {
+        gap: 1.6rem;
+      }
+
+      nav a {
+        font-size: 0.72rem;
+      }
+
+      .page-header {
+        padding: 7rem 1.5rem 2.5rem;
+      }
+
+      .contact-section {
+        padding: 3.5rem 1.5rem 5rem;
+      }
+
+      .contact-form {
+        gap: 2.4rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav ul {
+        gap: 1.1rem;
+      }
+
+      nav a {
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+      }
+
+      .btn-submit {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUpLoad {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-load {
+      opacity: 0;
+      animation: fadeUpLoad 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-up.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-load { animation: none; opacity: 1; }
+      .fade-up   { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ── Scroll-to-top ── */
+    .scroll-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 500;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .scroll-top:hover {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .scroll-top.visible:hover {
+      transform: translateY(-3px);
+    }
+
+    .scroll-top svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--black);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <p class="section-label anim-load" style="animation-delay:0.1s">Get In Touch</p>
+    <h1 class="anim-load" style="animation-delay:0.25s">Contact</h1>
+    <p class="subtitle anim-load" style="animation-delay:0.5s">Let's Talk About Your Day</p>
+    <div class="header-divider"></div>
+  </header>
+
+  <!-- Contact Details -->
+  <div class="contact-details">
+    <a href="mailto:hello@karinaphoto.com" class="contact-email">hello@karinaphoto.com</a>
+    <span class="contact-location">Pacific Northwest &mdash; Available Worldwide</span>
+  </div>
+
+  <!-- Form -->
+  <main class="contact-section">
+    <form class="contact-form" id="contactForm" novalidate>
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Your full name"
+          autocomplete="name"
+        />
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="your@email.com"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea
+          id="message"
+          name="message"
+          placeholder="Tell me about your wedding — date, venue, and anything that makes your story yours."
+        ></textarea>
+      </div>
+
+      <div class="submit-wrap">
+        <button type="submit" class="btn-submit" id="submitBtn">Send Message</button>
+      </div>
+
+    </form>
+
+    <!-- Thank-you state -->
+    <div class="thankyou" id="thankyou" aria-live="polite">
+      <p class="thankyou-script">Thank you.</p>
+      <p class="thankyou-script" style="font-size: clamp(1.3rem, 4vw, 2rem); opacity: 0.7;">I'll be in touch soon.</p>
+      <p class="thankyou-sub">— Karina</p>
+    </div>
+
+    <!-- Instagram -->
+    <div class="social-wrap">
+      <p class="social-label">Follow Along</p>
+      <a
+        href="https://instagram.com"
+        class="instagram-link"
+        aria-label="Instagram"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Karina &mdash; Wedding Photography</p>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById('contactForm');
+      const thankyou = document.getElementById('thankyou');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        form.style.transition = 'opacity 0.35s ease';
+        form.style.opacity = '0';
+
+        setTimeout(function () {
+          form.style.display = 'none';
+          thankyou.style.display = 'flex';
+
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              thankyou.classList.add('visible');
+            });
+          });
+        }, 350);
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Stagger fade-up on contact details, fields, submit, and social
+      var staggerEls = [
+        document.querySelector('.contact-details'),
+        document.querySelector('.contact-form'),
+        document.querySelector('.social-wrap')
+      ].filter(Boolean);
+      staggerEls.forEach(function (el, i) {
+        el.classList.add('fade-up');
+        el.style.transitionDelay = (i * 0.12) + 's';
+      });
+
+      var els = document.querySelectorAll('.fade-up');
+      if (!els.length || !('IntersectionObserver' in window)) {
+        els.forEach(function (el) { el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+
+  <button class="scroll-top" id="scrollTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('scrollTop');
+      window.addEventListener('scroll', function () {
+        btn.classList.toggle('visible', window.scrollY > 400);
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+
+</body>
+</html>

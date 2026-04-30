@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Karina</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><text x='16' y='24' font-family='Georgia%2C serif' font-size='22' fill='%23fff' text-anchor='middle'>K</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;1,9..40,300&family=Pinyon+Script&family=Viaoda+Libre&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 200;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: transparent;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav a {
+      color: var(--white);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      opacity: 1;
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      padding: 9rem 2rem 3.5rem;
+      text-align: center;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      margin-bottom: 1.2rem;
+      font-weight: 300;
+    }
+
+    .page-header h1 {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 0.8rem;
+    }
+
+    .page-header .subtitle {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.3rem, 3.5vw, 2rem);
+      opacity: 0.7;
+      letter-spacing: 0.02em;
+    }
+
+    .header-divider {
+      width: 40px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 2.5rem auto 0;
+    }
+
+    /* ── Masonry Grid ── */
+    .masonry-wrapper {
+      padding: 3rem 2rem 6rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .masonry-grid {
+      columns: 3;
+      column-gap: 10px;
+    }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: block;
+    }
+
+    .masonry-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: grayscale(100%);
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  filter 0.35s ease,
+                  opacity 0.35s ease;
+    }
+
+    .masonry-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      transition: background 0.35s ease;
+      pointer-events: none;
+    }
+
+    .masonry-item:hover img {
+      transform: scale(1.04);
+      filter: grayscale(100%) brightness(1.1);
+    }
+
+    .masonry-item:hover::after {
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-img-wrap {
+      position: relative;
+      max-width: 90vw;
+      max-height: 88vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-img-wrap img {
+      display: block;
+      max-width: 90vw;
+      max-height: 88vh;
+      width: auto;
+      height: auto;
+      filter: grayscale(100%);
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .lightbox-img-wrap img.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Close button */
+    .lb-close {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.8rem;
+      z-index: 10;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      color: var(--white);
+      opacity: 0.7;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      line-height: 1;
+    }
+
+    .lb-close:hover {
+      opacity: 1;
+      transform: rotate(90deg);
+    }
+
+    .lb-close svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--white);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    /* Arrow buttons */
+    .lb-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 1rem;
+      color: var(--white);
+      opacity: 0.5;
+      transition: opacity 0.2s ease;
+    }
+
+    .lb-arrow:hover {
+      opacity: 1;
+    }
+
+    .lb-arrow svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--white);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .lb-prev { left: 1rem; }
+    .lb-next { right: 1rem; }
+
+    /* Counter */
+    .lb-counter {
+      position: fixed;
+      bottom: 1.8rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      font-weight: 300;
+      white-space: nowrap;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      font-weight: 300;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .masonry-grid {
+        columns: 2;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        justify-content: center;
+        padding: 1.2rem 1.5rem;
+      }
+
+      nav ul {
+        gap: 1.6rem;
+      }
+
+      nav a {
+        font-size: 0.72rem;
+      }
+
+      .page-header {
+        padding: 7rem 1.5rem 2.5rem;
+      }
+
+      .masonry-wrapper {
+        padding: 2rem 1rem 4rem;
+      }
+
+      .masonry-grid {
+        column-gap: 6px;
+      }
+
+      .masonry-item {
+        margin-bottom: 6px;
+      }
+
+      .lb-arrow {
+        padding: 0.6rem;
+      }
+
+      .lb-arrow svg {
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .masonry-grid {
+        columns: 1;
+      }
+
+      nav ul {
+        gap: 1.1rem;
+      }
+
+      nav a {
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .lb-prev { left: 0.25rem; }
+      .lb-next { right: 0.25rem; }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUpLoad {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-load {
+      opacity: 0;
+      animation: fadeUpLoad 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-up.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-load { animation: none; opacity: 1; }
+      .fade-up   { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ── Scroll-to-top ── */
+    .scroll-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 500;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .scroll-top:hover {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .scroll-top.visible:hover {
+      transform: translateY(-3px);
+    }
+
+    .scroll-top svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--black);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="gallery.html" class="active">Gallery</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <p class="section-label anim-load" style="animation-delay:0.1s">Portfolio</p>
+    <h1 class="anim-load" style="animation-delay:0.25s">Gallery</h1>
+    <p class="subtitle anim-load" style="animation-delay:0.5s">Moments Worth Keeping</p>
+    <div class="header-divider"></div>
+  </header>
+
+  <!-- Masonry Grid -->
+  <main class="masonry-wrapper">
+    <div class="masonry-grid" id="masonryGrid">
+
+      <div class="masonry-item" data-index="0">
+        <img src="https://picsum.photos/seed/wed01/700/1050" alt="Wedding moment 1" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="1">
+        <img src="https://picsum.photos/seed/wed02/700/500" alt="Wedding moment 2" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="2">
+        <img src="https://picsum.photos/seed/wed03/700/900" alt="Wedding moment 3" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="3">
+        <img src="https://picsum.photos/seed/wed04/700/480" alt="Wedding moment 4" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="4">
+        <img src="https://picsum.photos/seed/wed05/700/1000" alt="Wedding moment 5" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="5">
+        <img src="https://picsum.photos/seed/wed06/700/520" alt="Wedding moment 6" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="6">
+        <img src="https://picsum.photos/seed/wed07/700/950" alt="Wedding moment 7" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="7">
+        <img src="https://picsum.photos/seed/wed08/700/460" alt="Wedding moment 8" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="8">
+        <img src="https://picsum.photos/seed/wed09/700/1020" alt="Wedding moment 9" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="9">
+        <img src="https://picsum.photos/seed/wed10/700/500" alt="Wedding moment 10" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="10">
+        <img src="https://picsum.photos/seed/wed11/700/880" alt="Wedding moment 11" loading="lazy" />
+      </div>
+
+      <div class="masonry-item" data-index="11">
+        <img src="https://picsum.photos/seed/wed12/700/490" alt="Wedding moment 12" loading="lazy" />
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Karina &mdash; Wedding Photography</p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-inner">
+
+      <button class="lb-close" id="lbClose" aria-label="Close">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <button class="lb-arrow lb-prev" id="lbPrev" aria-label="Previous image">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <div class="lightbox-img-wrap" id="lbImgWrap">
+        <img id="lbImg" src="" alt="" />
+      </div>
+
+      <button class="lb-arrow lb-next" id="lbNext" aria-label="Next image">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <div class="lb-counter" id="lbCounter">1 / 12</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const items = Array.from(document.querySelectorAll('.masonry-item'));
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lbImg');
+      const lbCounter = document.getElementById('lbCounter');
+      const lbClose = document.getElementById('lbClose');
+      const lbPrev = document.getElementById('lbPrev');
+      const lbNext = document.getElementById('lbNext');
+      const total = items.length;
+      let current = 0;
+
+      const getSrc = (index) => items[index].querySelector('img').src;
+      const getAlt = (index) => items[index].querySelector('img').alt;
+
+      function showImage(index) {
+        current = (index + total) % total;
+        lbImg.classList.remove('visible');
+
+        setTimeout(() => {
+          lbImg.src = getSrc(current);
+          lbImg.alt = getAlt(current);
+          lbCounter.textContent = (current + 1) + ' / ' + total;
+        }, 80);
+
+        lbImg.onload = () => lbImg.classList.add('visible');
+        // fallback if already cached
+        if (lbImg.complete && lbImg.naturalWidth > 0) {
+          lbImg.classList.add('visible');
+        }
+      }
+
+      function openLightbox(index) {
+        document.body.style.overflow = 'hidden';
+        lightbox.classList.add('open');
+        showImage(index);
+        lbClose.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+        lbImg.classList.remove('visible');
+      }
+
+      items.forEach((item, i) => {
+        item.addEventListener('click', () => openLightbox(i));
+      });
+
+      lbClose.addEventListener('click', closeLightbox);
+      lbPrev.addEventListener('click', (e) => { e.stopPropagation(); showImage(current - 1); });
+      lbNext.addEventListener('click', (e) => { e.stopPropagation(); showImage(current + 1); });
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target === lightbox.querySelector('.lightbox-inner')) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') showImage(current - 1);
+        if (e.key === 'ArrowRight') showImage(current + 1);
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Apply fade-up + stagger to masonry items
+      var masonryItems = document.querySelectorAll('.masonry-item');
+      masonryItems.forEach(function (el, i) {
+        el.classList.add('fade-up');
+        el.style.transitionDelay = Math.min(i * 0.055, 0.4) + 's';
+      });
+
+      var els = document.querySelectorAll('.fade-up');
+      if (!els.length || !('IntersectionObserver' in window)) {
+        els.forEach(function (el) { el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+
+  <button class="scroll-top" id="scrollTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('scrollTop');
+      window.addEventListener('scroll', function () {
+        btn.classList.toggle('visible', window.scrollY > 400);
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+
+</body>
+</html>

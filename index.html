@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karina</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><text x='16' y='24' font-family='Georgia%2C serif' font-size='22' fill='%23fff' text-anchor='middle'>K</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;1,9..40,300&family=Pinyon+Script&family=Viaoda+Libre&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: transparent;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav a {
+      color: var(--white);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+
+    nav a:hover {
+      opacity: 1;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1519741347686-c1e0aadf4611?w=1800&q=80&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      filter: grayscale(100%);
+      transform: scale(1.02);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.72) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hero-name {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(4.5rem, 14vw, 11rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .hero-tagline {
+      font-family: 'Pinyon Script', cursive;
+      font-style: italic;
+      font-size: clamp(1.6rem, 5vw, 3.2rem);
+      color: var(--white);
+      opacity: 0.88;
+      letter-spacing: 0.02em;
+      margin-top: 0.25rem;
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.5;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: var(--white);
+      animation: scrollDrop 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollDrop {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      40%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      60%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* ── Intro Section ── */
+    .intro {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 6rem 2rem 4rem;
+      text-align: center;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      margin-bottom: 1.4rem;
+      font-weight: 300;
+    }
+
+    .intro p {
+      font-family: 'DM Sans', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      font-weight: 300;
+      line-height: 1.85;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 40px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.25);
+      margin: 3.5rem auto;
+    }
+
+    /* ── Gallery Preview ── */
+    .gallery-preview {
+      padding: 0 2rem 7rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .gallery-preview .section-label {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      cursor: pointer;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(100%);
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  filter 0.4s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.04);
+      filter: grayscale(100%) brightness(1.08);
+    }
+
+    .gallery-item-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      transition: background 0.35s ease;
+    }
+
+    .gallery-item:hover .gallery-item-overlay {
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .gallery-cta {
+      display: block;
+      text-align: center;
+      margin-top: 3rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      opacity: 0.55;
+      transition: opacity 0.2s ease;
+    }
+
+    .gallery-cta:hover {
+      opacity: 1;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      font-weight: 300;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav {
+        justify-content: center;
+        padding: 1.2rem 1.5rem;
+      }
+
+      nav ul {
+        gap: 1.6rem;
+      }
+
+      nav a {
+        font-size: 0.72rem;
+      }
+
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        max-width: 420px;
+        margin: 0 auto;
+      }
+
+      .gallery-item {
+        aspect-ratio: 4 / 3;
+      }
+
+      .intro {
+        padding: 4.5rem 1.5rem 3rem;
+      }
+
+      .gallery-preview {
+        padding: 0 1.5rem 5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav ul {
+        gap: 1.1rem;
+      }
+
+      nav a {
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+      }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUpLoad {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-load {
+      opacity: 0;
+      animation: fadeUpLoad 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-up.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-load { animation: none; opacity: 1; }
+      .fade-up   { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ── Scroll-to-top ── */
+    .scroll-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 500;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .scroll-top:hover {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .scroll-top.visible:hover {
+      transform: translateY(-3px);
+    }
+
+    .scroll-top svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--black);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-name anim-load" style="animation-delay:0.15s">Karina</h1>
+      <p class="hero-tagline anim-load" style="animation-delay:0.5s">Capturing Love Stories</p>
+    </div>
+    <div class="hero-scroll-hint">
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- Intro -->
+  <section class="intro" id="about">
+    <p class="section-label fade-up">Wedding Photographer</p>
+    <p class="fade-up" style="transition-delay:0.1s">
+      Every love story is unique — written in glances, laughter, and quiet moments
+      only the two of you will ever know. I photograph weddings with a documentary
+      eye and a gentle presence, so you can relive every emotion exactly as it felt
+      on the day you said yes.
+    </p>
+    <div class="divider fade-up" style="transition-delay:0.2s"></div>
+  </section>
+
+  <!-- Gallery Preview -->
+  <section class="gallery-preview" id="gallery">
+    <p class="section-label fade-up">Selected Work</p>
+    <div class="gallery-grid">
+      <div class="gallery-item fade-up" style="transition-delay:0.05s">
+        <img
+          src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&q=80&auto=format&fit=crop"
+          alt="Wedding couple portrait"
+          loading="lazy"
+        />
+        <div class="gallery-item-overlay"></div>
+      </div>
+      <div class="gallery-item fade-up" style="transition-delay:0.15s">
+        <img
+          src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&q=80&auto=format&fit=crop"
+          alt="Bride and groom ceremony"
+          loading="lazy"
+        />
+        <div class="gallery-item-overlay"></div>
+      </div>
+      <div class="gallery-item fade-up" style="transition-delay:0.25s">
+        <img
+          src="https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800&q=80&auto=format&fit=crop"
+          alt="Wedding reception detail"
+          loading="lazy"
+        />
+        <div class="gallery-item-overlay"></div>
+      </div>
+    </div>
+    <a href="gallery.html" class="gallery-cta fade-up" style="transition-delay:0.35s">View Full Gallery &rarr;</a>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <p>&copy; 2026 Karina &mdash; Wedding Photography</p>
+  </footer>
+
+  <script>
+    (function () {
+      var els = document.querySelectorAll('.fade-up');
+      if (!els.length || !('IntersectionObserver' in window)) {
+        els.forEach(function (el) { el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+
+  <button class="scroll-top" id="scrollTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('scrollTop');
+      window.addEventListener('scroll', function () {
+        btn.classList.toggle('visible', window.scrollY > 400);
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+
+</body>
+</html>

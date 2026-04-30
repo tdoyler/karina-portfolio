@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Karina</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><text x='16' y='24' font-family='Georgia%2C serif' font-size='22' fill='%23fff' text-anchor='middle'>K</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Pinyon+Script&family=Viaoda+Libre&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 200;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: transparent;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav a {
+      color: var(--white);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      opacity: 1;
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      padding: 9rem 2rem 3.5rem;
+      text-align: center;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      margin-bottom: 1.2rem;
+      font-weight: 300;
+    }
+
+    .page-header h1 {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 0.8rem;
+    }
+
+    .page-header .subtitle {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.3rem, 3.5vw, 2rem);
+      opacity: 0.7;
+      letter-spacing: 0.02em;
+    }
+
+    .header-divider {
+      width: 40px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 2.5rem auto 0;
+    }
+
+    /* ── Bio Section ── */
+    .bio-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem 5rem;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    /* Portrait */
+    .bio-portrait {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6rem;
+    }
+
+    .portrait-circle {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .portrait-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(100%);
+    }
+
+    .portrait-name {
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .portrait-role {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      font-weight: 300;
+      text-align: center;
+      margin-top: -0.8rem;
+    }
+
+    /* Bio text */
+    .bio-text {
+      padding-top: 0.5rem;
+    }
+
+    .bio-text p {
+      font-size: clamp(0.95rem, 2vw, 1.08rem);
+      font-weight: 300;
+      line-height: 1.9;
+      color: rgba(255, 255, 255, 0.75);
+      letter-spacing: 0.01em;
+    }
+
+    .bio-text p + p {
+      margin-top: 1.6rem;
+    }
+
+    .bio-text .signature {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      opacity: 0.6;
+      margin-top: 2.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Full-width Divider ── */
+    .wide-divider {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .wide-divider hr {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* ── Testimonials ── */
+    .testimonials {
+      padding: 6rem 2rem 7rem;
+      text-align: center;
+    }
+
+    .testimonials .section-label {
+      margin-bottom: 4rem;
+    }
+
+    .testimonial-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem 5rem;
+    }
+
+    .testimonial-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .testimonial-mark {
+      font-family: 'Pinyon Script', cursive;
+      font-size: 5rem;
+      line-height: 0.6;
+      opacity: 0.15;
+      margin-bottom: 0.4rem;
+      user-select: none;
+    }
+
+    .testimonial-quote {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: 0.01em;
+    }
+
+    .testimonial-attribution {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      font-weight: 300;
+      margin-top: 0.4rem;
+    }
+
+    /* Featured (full-width) testimonial */
+    .testimonial-featured {
+      max-width: 780px;
+      margin: 0 auto 5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .testimonial-featured .testimonial-mark {
+      font-size: 7rem;
+    }
+
+    .testimonial-featured .testimonial-quote {
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      font-weight: 300;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .bio-section {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        padding: 4rem 2rem 4rem;
+      }
+
+      .bio-portrait {
+        align-items: center;
+      }
+
+      .portrait-circle {
+        width: 200px;
+        height: 200px;
+      }
+
+      .testimonial-grid {
+        grid-template-columns: 1fr;
+        gap: 3.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        justify-content: center;
+        padding: 1.2rem 1.5rem;
+      }
+
+      nav ul {
+        gap: 1.6rem;
+      }
+
+      nav a {
+        font-size: 0.72rem;
+      }
+
+      .page-header {
+        padding: 7rem 1.5rem 2.5rem;
+      }
+
+      .bio-section {
+        padding: 3.5rem 1.5rem 3.5rem;
+      }
+
+      .testimonials {
+        padding: 4rem 1.5rem 5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav ul {
+        gap: 1.1rem;
+      }
+
+      nav a {
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+      }
+
+      .portrait-circle {
+        width: 160px;
+        height: 160px;
+      }
+
+      .testimonials .section-label {
+        margin-bottom: 2.5rem;
+      }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUpLoad {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-load {
+      opacity: 0;
+      animation: fadeUpLoad 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-up.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-load { animation: none; opacity: 1; }
+      .fade-up   { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ── Scroll-to-top ── */
+    .scroll-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 500;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .scroll-top:hover {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .scroll-top.visible:hover {
+      transform: translateY(-3px);
+    }
+
+    .scroll-top svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--black);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <p class="section-label anim-load" style="animation-delay:0.1s">The Person Behind the Lens</p>
+    <h1 class="anim-load" style="animation-delay:0.25s">About</h1>
+    <p class="subtitle anim-load" style="animation-delay:0.5s">Hello, I'm Karina</p>
+    <div class="header-divider"></div>
+  </header>
+
+  <!-- Bio -->
+  <section class="bio-section">
+
+    <div class="bio-portrait fade-up">
+      <div class="portrait-circle">
+        <img
+          src="https://picsum.photos/seed/karina-portrait/560/560"
+          alt="Portrait of Karina"
+        />
+      </div>
+      <p class="portrait-name">Karina</p>
+      <p class="portrait-role">Wedding Photographer</p>
+    </div>
+
+    <div class="bio-text fade-up" style="transition-delay:0.15s">
+      <p>
+        I've been photographing weddings for over a decade, and what still moves me —
+        every single time — is the unrepeatable honesty of those in-between moments.
+        Not the posed portraits, but the trembling hands before the ceremony, the laugh
+        that breaks through tears, the way two people look at each other when they think
+        no one is watching. My approach is quiet and unobtrusive. I stay close enough to
+        feel the emotion, and far enough back to let it breathe.
+      </p>
+      <p>
+        Based in the Pacific Northwest, I travel widely for the right story. My background
+        in fine art photography shapes everything — the way I read light, how I compose
+        within chaos, my preference for shadow and restraint over flash and noise. I shoot
+        on digital and medium format film, and I deliver every gallery in a timeless edit
+        that will feel as true in thirty years as it does today. If you're looking for
+        someone to blend into your day and bring back the feeling of it, let's talk.
+      </p>
+      <p class="signature">Karina</p>
+    </div>
+
+  </section>
+
+  <!-- Divider -->
+  <div class="wide-divider">
+    <hr />
+  </div>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <p class="section-label">Kind Words</p>
+
+    <!-- Featured quote -->
+    <div class="testimonial-featured fade-up">
+      <div class="testimonial-mark">&ldquo;</div>
+      <p class="testimonial-quote">
+        Karina has a gift for disappearing into a room. We forgot she was there — and that is exactly why every photograph feels so completely, painfully real.
+      </p>
+      <p class="testimonial-attribution">Sophie &amp; James &mdash; Portland, Oregon</p>
+    </div>
+
+    <!-- Secondary quotes -->
+    <div class="testimonial-grid">
+
+      <div class="testimonial-item fade-up" style="transition-delay:0.1s">
+        <div class="testimonial-mark">&ldquo;</div>
+        <p class="testimonial-quote">
+          We laughed, we cried, and somehow she caught all of it without us ever feeling watched.
+        </p>
+        <p class="testimonial-attribution">Mia &amp; Daniel &mdash; Seattle, Washington</p>
+      </div>
+
+      <div class="testimonial-item fade-up" style="transition-delay:0.22s">
+        <div class="testimonial-mark">&ldquo;</div>
+        <p class="testimonial-quote">
+          The gallery arrived and we sat in silence for an hour. That is the highest praise we know how to give.
+        </p>
+        <p class="testimonial-attribution">Clara &amp; Thomas &mdash; San Francisco, California</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Karina &mdash; Wedding Photography</p>
+  </footer>
+
+  <script>
+    (function () {
+      var els = document.querySelectorAll('.fade-up');
+      if (!els.length || !('IntersectionObserver' in window)) {
+        els.forEach(function (el) { el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+
+  <button class="scroll-top" id="scrollTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('scrollTop');
+      window.addEventListener('scroll', function () {
+        btn.classList.toggle('visible', window.scrollY > 400);
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+
+</body>
+</html>
