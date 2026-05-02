@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh auth *)",
+      "Bash(git --version)",
+      "Bash(brew --version)",
+      "Bash(git init *)",
+      "Bash(git remote *)",
+      "Bash(git push *)",
+      "Read(//Users/tonydoyle/.ssh/**)",
+      "Bash(ssh -T git@github.com)"
+    ]
+  }
+}
