@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merch — DIANA</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --white: #FFFFFF;
+      --black: #1A1A1A;
+      --blue: #3B82F6;
+      --blue-dark: #1D4ED8;
+      --gray-light: #F3F3F3;
+      --gray-mid: #E5E5E5;
+      --gray-text: #666;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-mid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: var(--black);
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--black);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--blue);
+    }
+
+    .cart-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      color: var(--black);
+      transition: color 0.2s;
+    }
+
+    .cart-btn:hover { color: var(--blue); }
+
+    .cart-badge {
+      position: absolute;
+      top: -4px;
+      right: -6px;
+      background: var(--blue);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .cart-badge.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes badge-pulse {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.55); }
+      70%  { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    .cart-badge.pulse {
+      animation: badge-pulse 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ── TOAST ── */
+    #toast-container {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--blue);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 20px rgba(59,130,246,0.35);
+      max-width: 280px;
+      pointer-events: none;
+      transform: translateX(calc(100% + 24px));
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .toast.hide {
+      transform: translateX(calc(100% + 24px));
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--black);
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 72px 40px 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .page-label {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+
+    /* ── PRODUCT GRID ── */
+    .grid-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px 100px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      background: var(--white);
+      border: 1px solid var(--gray-mid);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.28s ease, transform 0.28s ease;
+    }
+
+    .product-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.13);
+    }
+
+    .product-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--gray-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.38s ease;
+    }
+
+    .product-card:hover .product-img {
+      transform: scale(1.05);
+    }
+
+    .product-img svg {
+      opacity: 0.25;
+    }
+
+    .product-img-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #AAA;
+      font-weight: 600;
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--black);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    .product-badge.badge-blue {
+      background: var(--blue);
+    }
+
+    .product-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .product-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .product-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .size-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--gray-mid);
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--black);
+      background: var(--white);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A1A1A' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .size-select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .size-placeholder {
+      font-size: 13px;
+      color: var(--gray-text);
+      font-weight: 500;
+      padding: 10px 0;
+      letter-spacing: 0.03em;
+    }
+
+    .add-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      color: var(--blue);
+      border: 2px solid var(--blue);
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .product-card:hover .add-btn {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+    }
+
+    .add-btn:hover {
+      background: var(--blue-dark);
+      color: var(--white);
+      border-color: var(--blue-dark);
+      transform: scale(1.01);
+    }
+
+    .add-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* ── CART OVERLAY ── */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .cart-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── CART SIDEBAR ── */
+    .cart-sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 420px;
+      max-width: 100vw;
+      background: var(--white);
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: -4px 0 40px rgba(0,0,0,0.12);
+    }
+
+    .cart-sidebar.open {
+      transform: translateX(0);
+    }
+
+    .cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-mid);
+      flex-shrink: 0;
+    }
+
+    .cart-head-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .cart-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--black);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .cart-close:hover {
+      color: var(--blue);
+      background: var(--gray-light);
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px;
+    }
+
+    .cart-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 12px;
+      color: #AAA;
+    }
+
+    .cart-empty svg { opacity: 0.85; }
+
+    .cart-empty-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--black);
+      letter-spacing: 0.02em;
+    }
+
+    .browse-btn {
+      margin-top: 4px;
+      padding: 11px 28px;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .browse-btn:hover {
+      background: var(--blue-dark);
+      transform: scale(1.04);
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-mid);
+      align-items: start;
+    }
+
+    .cart-item:last-child { border-bottom: none; }
+
+    .cart-item-name {
+      font-size: 14px;
+      font-weight: 700;
+      grid-column: 1;
+    }
+
+    .cart-item-size {
+      font-size: 12px;
+      color: var(--gray-text);
+      grid-column: 1;
+      font-weight: 500;
+    }
+
+    .cart-item-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      grid-column: 2;
+      grid-row: 1;
+      text-align: right;
+    }
+
+    .cart-item-controls {
+      grid-column: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--gray-mid);
+      border-radius: 4px;
+      background: var(--white);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--black);
+      transition: border-color 0.2s, color 0.2s;
+      line-height: 1;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .qty-num {
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .cart-item-remove {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      align-self: end;
+      text-align: right;
+    }
+
+    .remove-link {
+      font-size: 12px;
+      color: #AAA;
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 0;
+      transition: color 0.2s;
+    }
+
+    .remove-link:hover { color: #E53E3E; }
+
+    .cart-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--gray-mid);
+      flex-shrink: 0;
+    }
+
+    .cart-subtotal {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .subtotal-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray-text);
+    }
+
+    .subtotal-amount {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .checkout-btn:hover {
+      background: var(--blue-dark);
+      transform: scale(1.01);
+    }
+
+    .cart-note {
+      text-align: center;
+      font-size: 11px;
+      color: #AAA;
+      margin-top: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      border-top: 1px solid #222;
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #555;
+      letter-spacing: 0.05em;
+    }
+
+    footer a {
+      color: #555;
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--blue); }
+
+    /* ── RESPONSIVE ── */
+    /* ── PRODUCT IMAGE: QUICK VIEW HINT ── */
+    .product-img { cursor: pointer; }
+
+    .product-img::after {
+      content: 'Quick View';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(26,26,26,0.72);
+      color: var(--white);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      padding: 12px;
+      text-align: center;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+    }
+
+    .product-card:hover .product-img::after { transform: translateY(0); }
+
+    /* ── QUICK VIEW MODAL ── */
+    .qv-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .qv-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .qv-box {
+      position: relative;
+      background: var(--white);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      display: flex;
+      overflow: hidden;
+      transform: scale(0.95) translateY(10px);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .qv-overlay.open .qv-box {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .qv-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--gray-mid);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--black);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .qv-close:hover {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .qv-img {
+      width: 44%;
+      flex-shrink: 0;
+      background: var(--gray-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .qv-img svg { opacity: 0.25; }
+
+    .qv-info {
+      flex: 1;
+      padding: 44px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    .qv-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+      width: fit-content;
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .qv-badge.blue { background: var(--blue); }
+
+    .qv-name {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .qv-desc {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.7;
+    }
+
+    .qv-price {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .qv-buy {
+      margin-top: 4px;
+      padding: 14px;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .qv-buy:hover { background: var(--blue-dark); }
+
+    @media (max-width: 600px) {
+      .qv-overlay { padding: 0; align-items: flex-end; }
+      .qv-box {
+        flex-direction: column;
+        max-height: 92dvh;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(20px);
+      }
+      .qv-overlay.open .qv-box { transform: translateY(0); opacity: 1; }
+      .qv-img { width: 100%; min-height: 180px; }
+      .qv-info { padding: 20px 20px 28px; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        gap: 0;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-mid);
+        padding: 8px 0;
+      }
+
+      .nav-links.open { display: flex; }
+
+      .nav-links a {
+        display: block;
+        padding: 14px 24px;
+      }
+
+      .nav-toggle { display: flex; }
+
+      .page-header { padding: 48px 20px 32px; }
+
+      .grid-wrapper { padding: 0 20px 72px; }
+
+      .product-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+        padding: 24px 20px;
+      }
+
+      /* ── Mobile cart: full-screen slide-up ── */
+      .cart-sidebar {
+        top: auto;
+        bottom: 0;
+        right: 0;
+        left: 0;
+        width: 100%;
+        height: 92dvh;
+        max-width: 100%;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+        transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 -4px 40px rgba(0,0,0,0.14);
+      }
+
+      .cart-sidebar.open {
+        transform: translateY(0);
+      }
+
+      .cart-head {
+        padding: 18px 20px 16px;
+        position: relative;
+      }
+
+      .cart-head-title {
+        font-size: 17px;
+        width: 100%;
+        text-align: center;
+      }
+
+      .cart-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--gray-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+
+      .cart-close svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .cart-items {
+        padding: 8px 20px;
+      }
+
+      /* Sticky checkout footer on mobile */
+      .cart-footer {
+        position: sticky;
+        bottom: 0;
+        background: var(--white);
+        padding: 16px 20px env(safe-area-inset-bottom, 12px);
+        box-shadow: 0 -1px 0 var(--gray-mid);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">DIANA</a>
+    <div class="nav-right">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#music">Music</a></li>
+        <li><a href="merch.html" class="active">Merch</a></li>
+        <li><a href="tour.html">Tour</a></li>
+      </ul>
+      <button class="cart-btn" aria-label="Open cart" onclick="openCart()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <button class="nav-toggle" aria-label="Toggle menu" onclick="toggleNav()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <p class="page-label">Official Store</p>
+    <h1 class="page-title">Merch</h1>
+  </div>
+
+  <!-- PRODUCT GRID -->
+  <div class="grid-wrapper">
+    <div class="product-grid">
+
+      <!-- 1: Album T-Shirt -->
+      <div class="product-card">
+        <div class="product-img" onclick="openQuickView(1)"  role="button" aria-label="Quick view Album T-Shirt">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.2">
+            <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/>
+          </svg>
+          <span class="product-img-label">T-Shirt</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">Album T-Shirt</div>
+          <div class="product-price">$10</div>
+          <select class="size-select" id="size-1" aria-label="Select size">
+            <option value="">Select Size</option>
+            <option>S</option><option>M</option><option>L</option><option>XL</option>
+          </select>
+          <a class="add-btn" href="https://buy.stripe.com/test_fZudR8gDccdQb3afNn2Ji04" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Buy Now
+          </a>
+        </div>
+      </div>
+
+      <!-- 2: Debut Hoodie -->
+      <div class="product-card">
+        <div class="product-img" onclick="openQuickView(2)" role="button" aria-label="Quick view Debut Hoodie">
+          <span class="product-badge badge-blue">Best Seller</span>
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.2">
+            <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/>
+          </svg>
+          <span class="product-img-label">Hoodie</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">Debut Hoodie</div>
+          <div class="product-price">$20</div>
+          <select class="size-select" id="size-2" aria-label="Select size">
+            <option value="">Select Size</option>
+            <option>S</option><option>M</option><option>L</option><option>XL</option>
+          </select>
+          <a class="add-btn" href="https://buy.stripe.com/test_5kQcN40Ee0v8dbi6cN2Ji03" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Buy Now
+          </a>
+        </div>
+      </div>
+
+      <!-- 3: Limited Vinyl -->
+      <div class="product-card">
+        <div class="product-img" onclick="openQuickView(3)" role="button" aria-label="Quick view Limited Vinyl">
+          <span class="product-badge">Limited</span>
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.2">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+            <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
+          </svg>
+          <span class="product-img-label">Vinyl</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">Limited Vinyl</div>
+          <div class="product-price">$50</div>
+          <p class="size-placeholder">One size</p>
+          <a class="add-btn" href="https://buy.stripe.com/test_fZu3cu0Eea5I3AIgRr2Ji02" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Buy Now
+          </a>
+        </div>
+      </div>
+
+      <!-- 4: CD -->
+      <div class="product-card">
+        <div class="product-img" onclick="openQuickView(4)" role="button" aria-label="Quick view CD">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.2">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.5"/>
+          </svg>
+          <span class="product-img-label">CD</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">CD</div>
+          <div class="product-price">$18</div>
+          <p class="size-placeholder">One size</p>
+          <a class="add-btn" href="https://buy.stripe.com/test_14A3cufz86Tw8V230B2Ji00" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Buy Now
+          </a>
+        </div>
+      </div>
+
+      <!-- 5: Classic Dad Hat -->
+      <div class="product-card">
+        <div class="product-img" onclick="openQuickView(5)" role="button" aria-label="Quick view Classic Dad Hat">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.2">
+            <path d="M3 18h18"/><path d="M5 18c0-4.4 3.1-8 7-8s7 3.6 7 8"/>
+            <path d="M12 10V6"/><path d="M8 6h8"/>
+          </svg>
+          <span class="product-img-label">Dad Hat</span>
+        </div>
+        <div class="product-body">
+          <div class="product-name">Classic Dad Hat</div>
+          <div class="product-price">$25</div>
+          <p class="size-placeholder">One size fits all</p>
+          <a class="add-btn" href="https://buy.stripe.com/test_aFacN41Iib9M3AIeJj2Ji01" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Buy Now
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2026 Diana. All rights reserved.</span>
+    <span>
+      <a href="#">Instagram</a> &nbsp;·&nbsp;
+      <a href="#">Spotify</a> &nbsp;·&nbsp;
+      <a href="#">Apple Music</a>
+    </span>
+  </footer>
+
+  <!-- CART OVERLAY -->
+  <!-- QUICK VIEW MODAL -->
+  <div class="qv-overlay" id="qvOverlay" onclick="handleQvOverlayClick(event)">
+    <div class="qv-box" id="qvBox" role="dialog" aria-modal="true" aria-label="Product quick view">
+      <button class="qv-close" onclick="closeQuickView()" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <div class="qv-img" id="qvImg"></div>
+      <div class="qv-info">
+        <div id="qvBadge"></div>
+        <h2 class="qv-name" id="qvName"></h2>
+        <p class="qv-desc" id="qvDesc"></p>
+        <div class="qv-price" id="qvPrice"></div>
+        <div id="qvSizeWrap"></div>
+        <a class="qv-buy" id="qvBuy" target="_blank" rel="noopener noreferrer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Buy Now
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+  <!-- CART SIDEBAR -->
+  <aside class="cart-sidebar" id="cartSidebar" aria-label="Shopping cart">
+    <div class="cart-head">
+      <span class="cart-head-title">Your Cart</span>
+      <button class="cart-close" onclick="closeCart()" aria-label="Close cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty" id="cartEmpty">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#BBB" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-empty-text">Your cart is empty</span>
+        <button class="browse-btn" onclick="browseProducts()">Browse Merch</button>
+      </div>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-subtotal">
+        <span class="subtotal-label">Subtotal</span>
+        <span class="subtotal-amount" id="cartSubtotal">$0</span>
+      </div>
+      <button class="checkout-btn">Checkout</button>
+      <p class="cart-note">Shipping calculated at checkout</p>
+    </div>
+  </aside>
+
+  <script>
+    const STORAGE_KEY = 'diana-cart';
+
+    // ── State ──
+    const cart = [];
+    let nextCartId = 0;
+
+    // ── Persistence ──
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    }
+
+    function loadCart() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!Array.isArray(saved)) return;
+        saved.forEach(item => cart.push(item));
+        if (cart.length) {
+          nextCartId = Math.max(...cart.map(i => i.cartId)) + 1;
+          renderCart();
+        }
+      } catch (_) {}
+    }
+
+    // ── Product data ──
+    const PRODUCTS = [
+      {
+        id: 1, name: 'Album T-Shirt', price: '$10',
+        desc: 'A classic crew-neck tee featuring exclusive artwork from Diana\'s debut album. Printed on 100% premium cotton, cut for a relaxed everyday fit.',
+        sizes: ['S','M','L','XL'], badge: null, badgeBlue: false,
+        stripeUrl: 'https://buy.stripe.com/test_fZudR8gDccdQb3afNn2Ji04',
+        svgPaths: `<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/>`,
+        label: 'T-Shirt',
+      },
+      {
+        id: 2, name: 'Debut Hoodie', price: '$20',
+        desc: 'Ultra-soft heavyweight hoodie with a kangaroo pocket and an embroidered Diana logo. A fan favourite — comfort meets style.',
+        sizes: ['S','M','L','XL'], badge: 'Best Seller', badgeBlue: true,
+        stripeUrl: 'https://buy.stripe.com/test_5kQcN40Ee0v8dbi6cN2Ji03',
+        svgPaths: `<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/>`,
+        label: 'Hoodie',
+      },
+      {
+        id: 3, name: 'Limited Vinyl', price: '$50',
+        desc: 'Hand-numbered 12" pressing on 180g audiophile-grade translucent blue vinyl. Exclusive gatefold sleeve with never-before-seen photography. Only 500 copies.',
+        sizes: null, badge: 'Limited', badgeBlue: false,
+        stripeUrl: 'https://buy.stripe.com/test_fZu3cu0Eea5I3AIgRr2Ji02',
+        svgPaths: `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>`,
+        label: 'Vinyl',
+      },
+      {
+        id: 4, name: 'CD', price: '$18',
+        desc: 'The full debut album on CD including three bonus tracks exclusive to this release. Comes in a deluxe jewel case with a 12-page lyric booklet.',
+        sizes: null, badge: null, badgeBlue: false,
+        stripeUrl: 'https://buy.stripe.com/test_14A3cufz86Tw8V230B2Ji00',
+        svgPaths: `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.5"/>`,
+        label: 'CD',
+      },
+      {
+        id: 5, name: 'Classic Dad Hat', price: '$25',
+        desc: 'Unstructured six-panel cap in washed cotton twill with a pre-curved brim and a small embroidered "D" logo. Low-profile, high-impact. One size fits all.',
+        sizes: null, badge: null, badgeBlue: false,
+        stripeUrl: 'https://buy.stripe.com/test_aFacN41Iib9M3AIeJj2Ji01',
+        svgPaths: `<path d="M3 18h18"/><path d="M5 18c0-4.4 3.1-8 7-8s7 3.6 7 8"/><path d="M12 10V6"/><path d="M8 6h8"/>`,
+        label: 'Dad Hat',
+      },
+    ];
+
+    // ── Quick View ──
+    function openQuickView(id) {
+      const p = PRODUCTS.find(pr => pr.id === id);
+      if (!p) return;
+
+      document.getElementById('qvImg').innerHTML = `
+        ${p.badge ? `<span class="product-badge${p.badgeBlue ? ' badge-blue' : ''}">${p.badge}</span>` : ''}
+        <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1">${p.svgPaths}</svg>
+        <span class="product-img-label">${p.label}</span>
+      `;
+
+      const badgeEl = document.getElementById('qvBadge');
+      badgeEl.innerHTML = p.badge
+        ? `<span class="qv-badge${p.badgeBlue ? ' blue' : ''}">${p.badge}</span>`
+        : '';
+
+      document.getElementById('qvName').textContent  = p.name;
+      document.getElementById('qvDesc').textContent  = p.desc;
+      document.getElementById('qvPrice').textContent = p.price;
+      document.getElementById('qvBuy').href          = p.stripeUrl;
+
+      const sizeWrap = document.getElementById('qvSizeWrap');
+      sizeWrap.innerHTML = p.sizes
+        ? `<select class="size-select" id="qvSize">
+             <option value="">Select Size</option>
+             ${p.sizes.map(s => `<option>${s}</option>`).join('')}
+           </select>`
+        : '<p class="size-placeholder">One size</p>';
+
+      document.body.style.overflow = 'hidden';
+      document.getElementById('qvOverlay').classList.add('open');
+    }
+
+    function closeQuickView() {
+      document.getElementById('qvOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleQvOverlayClick(e) {
+      if (e.target === document.getElementById('qvOverlay')) closeQuickView();
+    }
+
+    // ── Browse merch (from empty cart) ──
+    function browseProducts() {
+      closeCart();
+      document.querySelector('.product-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Nav toggle ──
+    function toggleNav() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    // ── Cart open / close ──
+    function openCart() {
+      document.getElementById('cartSidebar').classList.add('open');
+      document.getElementById('cartOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+      document.getElementById('cartSidebar').classList.remove('open');
+      document.getElementById('cartOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close on Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeCart(); closeQuickView(); }
+    });
+
+    // ── Toast ──
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      // Trigger slide-in on next frame
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => toast.classList.add('show'));
+      });
+
+      setTimeout(() => {
+        toast.classList.replace('show', 'hide');
+        toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+      }, 2000);
+    }
+
+    // ── Badge pulse ──
+    function pulseBadge() {
+      const badge = document.getElementById('cartBadge');
+      badge.classList.remove('pulse');
+      void badge.offsetWidth; // reflow to restart animation
+      badge.classList.add('pulse');
+      badge.addEventListener('animationend', () => badge.classList.remove('pulse'), { once: true });
+    }
+
+    // ── Add to cart ──
+    function addToCart(productId, name, price, hasSize) {
+      const sizeEl = hasSize ? document.getElementById('size-' + productId) : null;
+      const size = sizeEl ? sizeEl.value : null;
+
+      if (hasSize && !size) {
+        sizeEl.style.borderColor = '#E53E3E';
+        sizeEl.focus();
+        setTimeout(() => { sizeEl.style.borderColor = ''; }, 1500);
+        return;
+      }
+
+      const existing = cart.find(i => i.productId === productId && i.size === size);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ cartId: nextCartId++, productId, name, size, price, qty: 1 });
+      }
+
+      saveCart();
+      renderCart();
+      showToast(`✓ ${name} added to cart`);
+      pulseBadge();
+      openCart();
+    }
+
+    // ── Qty controls ──
+    function changeQty(cartId, delta) {
+      const item = cart.find(i => i.cartId === cartId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) removeItem(cartId);
+      else { saveCart(); renderCart(); }
+    }
+
+    function removeItem(cartId) {
+      const idx = cart.findIndex(i => i.cartId === cartId);
+      if (idx !== -1) cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
+
+    // ── Render ──
+    function renderCart() {
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+      const badge = document.getElementById('cartBadge');
+      badge.textContent = totalQty;
+      badge.classList.toggle('visible', totalQty > 0);
+
+      document.getElementById('cartEmpty').style.display = cart.length === 0 ? 'flex' : 'none';
+      document.getElementById('cartFooter').style.display = cart.length === 0 ? 'none' : 'block';
+
+      document.getElementById('cartSubtotal').textContent = '$' + subtotal.toFixed(2).replace('.00', '');
+
+      const container = document.getElementById('cartItems');
+      container.querySelectorAll('.cart-item').forEach(el => el.remove());
+
+      cart.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'cart-item';
+        el.innerHTML = `
+          <span class="cart-item-name">${item.name}</span>
+          ${item.size ? `<span class="cart-item-size">Size: ${item.size}</span>` : '<span class="cart-item-size">&nbsp;</span>'}
+          <span class="cart-item-price">$${(item.price * item.qty).toFixed(2).replace('.00', '')}</span>
+          <div class="cart-item-controls">
+            <button class="qty-btn" onclick="changeQty(${item.cartId}, -1)" aria-label="Decrease quantity">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.cartId}, 1)" aria-label="Increase quantity">+</button>
+          </div>
+          <div class="cart-item-remove">
+            <button class="remove-link" onclick="removeItem(${item.cartId})">Remove</button>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    loadCart();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tour — DIANA</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --white: #FFFFFF;
+      --black: #1A1A1A;
+      --blue: #3B82F6;
+      --blue-dark: #1D4ED8;
+      --gray-mid: #E5E5E5;
+      --gray-light: #F8F8F8;
+      --gray-text: #666;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-mid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: var(--black);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--black);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--blue); }
+    .nav-links a.active { color: var(--blue); }
+
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--black);
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 80px 40px 56px;
+    }
+
+    .page-label {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    /* ── SHOWS LIST ── */
+    .shows-wrapper {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 40px 100px;
+    }
+
+    /* ── ROW ANIMATION ── */
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .show-row {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      align-items: center;
+      gap: 32px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--gray-mid);
+      opacity: 0;
+      animation: fade-up 0.5s ease forwards;
+    }
+
+    .show-row:first-child { border-top: 1px solid var(--gray-mid); }
+
+    .show-row:nth-child(1) { animation-delay: 0.08s; }
+    .show-row:nth-child(2) { animation-delay: 0.18s; }
+    .show-row:nth-child(3) { animation-delay: 0.28s; }
+    .show-row:nth-child(4) { animation-delay: 0.38s; }
+    .show-row:nth-child(5) { animation-delay: 0.48s; }
+    .show-row:nth-child(6) { animation-delay: 0.58s; }
+
+    /* ── DATE ── */
+    .show-date {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .date-month {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .date-day {
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--blue);
+      letter-spacing: -0.02em;
+    }
+
+    /* ── INFO ── */
+    .show-info { min-width: 0; }
+
+    .show-city {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .show-venue {
+      font-size: 14px;
+      color: var(--gray-text);
+      font-weight: 500;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── TICKET BUTTON ── */
+    .ticket-btn {
+      flex-shrink: 0;
+      display: inline-block;
+      padding: 12px 28px;
+      background: var(--blue);
+      color: var(--white);
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    .ticket-btn:hover {
+      background: var(--blue-dark);
+      transform: scale(1.04);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      border-top: 1px solid #222;
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #555;
+      letter-spacing: 0.05em;
+    }
+
+    footer a { color: #555; text-decoration: none; }
+    footer a:hover { color: var(--blue); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 0 20px; }
+
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        gap: 0;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-mid);
+        padding: 8px 0;
+      }
+
+      .nav-links.open { display: flex; }
+      .nav-links a { display: block; padding: 14px 24px; }
+      .nav-toggle { display: flex; }
+
+      .page-header { padding: 52px 20px 36px; }
+      .shows-wrapper { padding: 0 20px 72px; }
+
+      .show-row {
+        grid-template-columns: 80px 1fr;
+        grid-template-rows: auto auto;
+        gap: 16px 20px;
+        padding: 24px 0;
+      }
+
+      .show-date { grid-column: 1; grid-row: 1 / 3; }
+
+      .date-day { font-size: 36px; }
+
+      .show-info { grid-column: 2; grid-row: 1; }
+
+      .ticket-btn {
+        grid-column: 2;
+        grid-row: 2;
+        display: inline-block;
+        width: fit-content;
+        padding: 10px 20px;
+        font-size: 11px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">DIANA</a>
+    <button class="nav-toggle" aria-label="Toggle menu" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#music">Music</a></li>
+      <li><a href="merch.html">Merch</a></li>
+      <li><a href="tour.html" class="active">Tour</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <p class="page-label">On the Road</p>
+    <h1 class="page-title">Upcoming Shows</h1>
+  </div>
+
+  <!-- SHOWS -->
+  <div class="shows-wrapper">
+    <div class="show-row">
+      <div class="show-date">
+        <span class="date-month">Mar</span>
+        <span class="date-day">15</span>
+      </div>
+      <div class="show-info">
+        <div class="show-city">New York, NY</div>
+        <div class="show-venue">Brooklyn Steel</div>
+      </div>
+      <a href="#tickets" class="ticket-btn">Get Tickets</a>
+    </div>
+
+    <div class="show-row">
+      <div class="show-date">
+        <span class="date-month">Mar</span>
+        <span class="date-day">22</span>
+      </div>
+      <div class="show-info">
+        <div class="show-city">Los Angeles, CA</div>
+        <div class="show-venue">The Wiltern</div>
+      </div>
+      <a href="#tickets" class="ticket-btn">Get Tickets</a>
+    </div>
+
+    <div class="show-row">
+      <div class="show-date">
+        <span class="date-month">Apr</span>
+        <span class="date-day">05</span>
+      </div>
+      <div class="show-info">
+        <div class="show-city">Chicago, IL</div>
+        <div class="show-venue">Thalia Hall</div>
+      </div>
+      <a href="#tickets" class="ticket-btn">Get Tickets</a>
+    </div>
+
+    <div class="show-row">
+      <div class="show-date">
+        <span class="date-month">Apr</span>
+        <span class="date-day">19</span>
+      </div>
+      <div class="show-info">
+        <div class="show-city">Atlanta, GA</div>
+        <div class="show-venue">Tabernacle</div>
+      </div>
+      <a href="#tickets" class="ticket-btn">Get Tickets</a>
+    </div>
+
+    <div class="show-row">
+      <div class="show-date">
+        <span class="date-month">May</span>
+        <span class="date-day">03</span>
+      </div>
+      <div class="show-info">
+        <div class="show-city">London, UK</div>
+        <div class="show-venue">O2 Academy Brixton</div>
+      </div>
+      <a href="#tickets" class="ticket-btn">Get Tickets</a>
+    </div>
+
+    <div class="show-row">
+      <div class="show-date">
+        <span class="date-month">May</span>
+        <span class="date-day">17</span>
+      </div>
+      <div class="show-info">
+        <div class="show-city">Toronto, ON</div>
+        <div class="show-venue">Danforth Music Hall</div>
+      </div>
+      <a href="#tickets" class="ticket-btn">Get Tickets</a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2026 Diana. All rights reserved.</span>
+    <span>
+      <a href="#">Instagram</a> &nbsp;·&nbsp;
+      <a href="#">Spotify</a> &nbsp;·&nbsp;
+      <a href="#">Apple Music</a>
+    </span>
+  </footer>
+
+  <script>
+    function toggleNav() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+  </script>
+
+</body>
+</html>

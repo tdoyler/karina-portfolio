@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Teal rounded-square background -->
+  <rect width="512" height="512" rx="110" fill="#14B8A6"/>
+  <!-- Subtle inner glow ring -->
+  <circle cx="256" cy="256" r="195" fill="rgba(255,255,255,0.10)"/>
+  <!-- Graduation cap: flat board (diamond) -->
+  <path d="M256 148 L408 228 L256 308 L104 228 Z" fill="white"/>
+  <!-- Cap crown / body -->
+  <path d="M210 228 L210 296 Q210 320 256 320 Q302 320 302 296 L302 228 L256 250 Z"
+        fill="rgba(255,255,255,0.82)"/>
+  <!-- Tassel cord -->
+  <line x1="408" y1="228" x2="408" y2="328"
+        stroke="white" stroke-width="12" stroke-linecap="round"/>
+  <!-- Tassel bob -->
+  <circle cx="408" cy="348" r="20" fill="white"/>
+</svg>

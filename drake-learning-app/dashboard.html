@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Sensei</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#14B8A6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sensei">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F5F5F4;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #F5F5F4;
+    }
+
+    /* ── Header ── */
+    .dash-header {
+      background: #fff;
+      border-bottom: 1px solid #E7E5E4;
+      padding: 14px 18px;
+      flex-shrink: 0;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .welcome-text {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1C1917;
+    }
+
+    .date-text {
+      font-size: 13px;
+      color: #78716C;
+      margin-top: 3px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #14B8A6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* ── Scroll area ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* ── Stat cards ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 16px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .stat-icon { font-size: 20px; line-height: 1; }
+
+    .stat-number {
+      font-size: 30px;
+      font-weight: 700;
+      color: #14B8A6;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #78716C;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* ── Motivational strip ── */
+    .motivation-strip {
+      background: #CCFBF1;
+      border: 1.5px solid #99F6E4;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #0F766E;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    /* ── Section heading ── */
+    .section-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1C1917;
+      margin-bottom: -8px;
+    }
+
+    /* ── CTA cards ── */
+    .cta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .cta-card {
+      background: #fff;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .cta-card:hover {
+      border-color: #14B8A6;
+      box-shadow: 0 0 0 3px rgba(20,184,166,0.1);
+    }
+
+    .cta-card.primary {
+      background: #14B8A6;
+      border-color: #0F9488;
+    }
+
+    .cta-card.primary:hover {
+      background: #0F9488;
+      box-shadow: none;
+    }
+
+    .cta-icon { font-size: 26px; line-height: 1; }
+
+    .cta-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1C1917;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .cta-card.primary .cta-title { color: #fff; }
+
+    .cta-sub {
+      font-size: 12px;
+      color: #78716C;
+      line-height: 1.4;
+    }
+
+    .cta-card.primary .cta-sub { color: rgba(255,255,255,0.8); }
+
+    /* ── Progress bars ── */
+    .progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .progress-row { display: flex; flex-direction: column; gap: 7px; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .progress-topic {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1C1917;
+    }
+
+    .progress-count {
+      font-size: 12px;
+      color: #78716C;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #E7E5E4;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #14B8A6;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Bottom tab bar ── */
+    .tab-bar {
+      background: #fff;
+      border-top: 1px solid #E7E5E4;
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .tab-bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 14px;
+      text-decoration: none;
+      color: #A8A29E;
+      font-size: 11px;
+      font-weight: 500;
+      gap: 3px;
+      transition: color 0.15s;
+    }
+
+    .tab-bar-item.active { color: #14B8A6; }
+    .tab-bar-icon { font-size: 20px; line-height: 1; }
+
+    /* ── Dark-mode toggle button ── */
+    .dark-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #E7E5E4;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .dark-toggle:hover { background: rgba(0,0,0,0.05); }
+
+    /* ── Dark mode overrides ── */
+    [data-theme="dark"] body,
+    [data-theme="dark"] .app                   { background: #1A1A2E; }
+    [data-theme="dark"] .dash-header           { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .welcome-text          { color: #E5E5E5; }
+    [data-theme="dark"] .date-text             { color: #A8A29E; }
+    [data-theme="dark"] .dark-toggle           { border-color: #3D3D5C; }
+    [data-theme="dark"] .dark-toggle:hover     { background: rgba(255,255,255,0.06); }
+    [data-theme="dark"] .stat-card             { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .stat-label            { color: #A8A29E; }
+    [data-theme="dark"] .motivation-strip      { background: #0D2E28; border-color: #1A4A42; color: #5EEAD4; }
+    [data-theme="dark"] .section-heading       { color: #E5E5E5; }
+    [data-theme="dark"] .cta-card              { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .cta-card:hover        { border-color: #14B8A6; }
+    [data-theme="dark"] .cta-title             { color: #E5E5E5; }
+    [data-theme="dark"] .cta-sub               { color: #A8A29E; }
+    [data-theme="dark"] .cta-card.primary .cta-title { color: #fff; }
+    [data-theme="dark"] .cta-card.primary .cta-sub   { color: rgba(255,255,255,0.8); }
+    [data-theme="dark"] .progress-topic        { color: #E5E5E5; }
+    [data-theme="dark"] .progress-count,
+    [data-theme="dark"] .progress-label        { color: #A8A29E; }
+    [data-theme="dark"] .bar-track             { background: #3D3D5C; }
+    [data-theme="dark"] .tab-bar               { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .tab-bar-item          { color: #A8A29E; }
+    [data-theme="dark"] .tab-bar-item.active   { color: #14B8A6; }
+  </style>
+  <script>if(localStorage.getItem('sensei_dark')==='true')document.documentElement.setAttribute('data-theme','dark');</script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="dash-header">
+    <div class="header-row">
+      <div>
+        <div class="welcome-text">Welcome back! 👋</div>
+        <div class="date-text" id="current-date"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="dark-toggle" id="dark-toggle" aria-label="Toggle dark mode">🌙</button>
+        <div class="avatar">🎓</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scrollable body -->
+  <div class="scroll-area">
+
+    <!-- Stat cards -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-icon">📖</span>
+        <span class="stat-number" id="stat-words">0</span>
+        <span class="stat-label">Words Learned</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">💬</span>
+        <span class="stat-number" id="stat-convos">0</span>
+        <span class="stat-label">Conversations</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🔥</span>
+        <span class="stat-number" id="stat-streak">0</span>
+        <span class="stat-label">Day Streak</span>
+      </div>
+    </div>
+
+    <!-- Motivational message -->
+    <div class="motivation-strip" id="motivation-strip"></div>
+
+    <!-- Continue Learning -->
+    <div class="section-heading">Continue Learning</div>
+    <div class="cta-grid">
+      <a href="vocab.html" class="cta-card">
+        <span class="cta-icon">📚</span>
+        <span class="cta-title">Practice Vocabulary</span>
+        <span class="cta-sub">Flashcards across 4 topics</span>
+      </a>
+      <a href="index.html" class="cta-card primary">
+        <span class="cta-icon">💬</span>
+        <span class="cta-title">Chat with Sensei</span>
+        <span class="cta-sub">Real conversation with your AI tutor</span>
+      </a>
+    </div>
+
+    <!-- Topic Progress -->
+    <div class="section-heading">Topic Progress</div>
+    <div class="progress-list" id="progress-list"></div>
+
+  </div>
+
+  <!-- Bottom tab bar -->
+  <nav class="tab-bar">
+    <a href="dashboard.html" class="tab-bar-item active">
+      <span class="tab-bar-icon">🏠</span>
+      Dashboard
+    </a>
+    <a href="vocab.html" class="tab-bar-item">
+      <span class="tab-bar-icon">📚</span>
+      Vocab
+    </a>
+    <a href="index.html" class="tab-bar-item">
+      <span class="tab-bar-icon">💬</span>
+      Practice
+    </a>
+    <a href="dashboard.html#progress" class="tab-bar-item">
+      <span class="tab-bar-icon">📊</span>
+      Progress
+    </a>
+  </nav>
+
+</div>
+
+<script>
+const TOPICS = [
+  { key: 'greetings', label: 'Greetings', total: 8 },
+  { key: 'food',      label: 'Food',      total: 8 },
+  { key: 'travel',    label: 'Travel',    total: 8 },
+  { key: 'business',  label: 'Business',  total: 8 },
+];
+
+// ── Current date ──────────────────────────────────────
+document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+});
+
+// ── Words learned ─────────────────────────────────────
+function countWordsLearned() {
+  let n = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key?.startsWith('sensei_vocab_') && localStorage.getItem(key) === 'known') n++;
+  }
+  return n;
+}
+
+// ── Conversations ─────────────────────────────────────
+function getConversations() {
+  return parseInt(localStorage.getItem('sensei_conversations') || '0');
+}
+
+// ── Day streak ────────────────────────────────────────
+function updateStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  const lastActive = localStorage.getItem('sensei_last_active');
+  let streak = parseInt(localStorage.getItem('sensei_streak') || '0');
+
+  if (!lastActive) {
+    streak = 1;
+  } else if (lastActive !== today) {
+    const prev = new Date();
+    prev.setDate(prev.getDate() - 1);
+    streak = lastActive === prev.toISOString().slice(0, 10) ? streak + 1 : 1;
+  }
+
+  localStorage.setItem('sensei_last_active', today);
+  localStorage.setItem('sensei_streak', String(streak));
+  return streak;
+}
+
+const wordsLearned  = countWordsLearned();
+const conversations = getConversations();
+const streak        = updateStreak();
+
+document.getElementById('stat-words').textContent  = wordsLearned;
+document.getElementById('stat-convos').textContent = conversations;
+document.getElementById('stat-streak').textContent = streak;
+
+// ── Motivation message ────────────────────────────────
+function getMotivation(words, convos, days) {
+  if (days >= 7)   return `🔥 ${days}-day streak! You're on fire — keep going!`;
+  if (days >= 3)   return `✨ ${days} days in a row! You're building a real habit.`;
+  if (words >= 20) return `📖 ${words} words learned — that's impressive progress!`;
+  if (convos >= 5) return `💬 ${convos} conversations with Sensei. Your English is growing!`;
+  if (words > 0)   return `👍 You've learned ${words} word${words !== 1 ? 's' : ''} so far. Keep going!`;
+  return `👋 Start by flipping a flashcard or chatting with Sensei!`;
+}
+
+document.getElementById('motivation-strip').textContent =
+  getMotivation(wordsLearned, conversations, streak);
+
+// ── Progress bars ─────────────────────────────────────
+function getKnown(key, total) {
+  let n = 0;
+  for (let i = 0; i < total; i++) {
+    if (localStorage.getItem(`sensei_vocab_${key}_${i}`) === 'known') n++;
+  }
+  return n;
+}
+
+const list = document.getElementById('progress-list');
+TOPICS.forEach(({ key, label, total }) => {
+  const known = getKnown(key, total);
+  const pct   = Math.round((known / total) * 100);
+
+  const row = document.createElement('div');
+  row.className = 'progress-row';
+  row.innerHTML = `
+    <div class="progress-meta">
+      <span class="progress-topic">${label}</span>
+      <span class="progress-count">${known} / ${total} known</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" data-pct="${pct}"></div></div>
+  `;
+  list.appendChild(row);
+});
+
+// Double rAF so the CSS transition fires after elements are painted at width:0
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.querySelectorAll('.bar-fill').forEach(bar => {
+    bar.style.width = bar.dataset.pct + '%';
+  });
+}));
+
+// Scroll to progress section if hash is #progress
+if (location.hash === '#progress') {
+  document.getElementById('progress-list')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── Dark mode ─────────────────────────────────────────
+const darkToggle = document.getElementById('dark-toggle');
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  darkToggle.textContent = dark ? '☀️' : '🌙';
+}
+applyTheme(localStorage.getItem('sensei_dark') === 'true');
+darkToggle.addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+  localStorage.setItem('sensei_dark', dark);
+  applyTheme(dark);
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+
+</body>
+</html>

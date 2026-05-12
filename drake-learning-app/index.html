@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sensei — English Tutor</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#14B8A6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sensei">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F5F5F4;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #F5F5F4;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #fff;
+      border-bottom: 1px solid #E7E5E4;
+      flex-shrink: 0;
+    }
+
+    .tutor-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #14B8A6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .tutor-meta { display: flex; flex-direction: column; }
+
+    .tutor-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1C1917;
+    }
+
+    .online-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #57534E;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22C55E;
+    }
+
+    .new-chat-btn {
+      font-size: 13px;
+      font-weight: 500;
+      color: #14B8A6;
+      background: none;
+      border: 1.5px solid #14B8A6;
+      border-radius: 20px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .new-chat-btn:hover {
+      background: #14B8A6;
+      color: #fff;
+    }
+
+    /* ── Chat area ── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── Starters ── */
+    .starters {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      margin: auto 0;
+      padding: 20px 0;
+    }
+
+    .starters-label {
+      font-size: 14px;
+      color: #78716C;
+      font-weight: 500;
+    }
+
+    .starters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .starter-btn {
+      background: #fff;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #1C1917;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.4;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .starter-btn:hover {
+      border-color: #14B8A6;
+      box-shadow: 0 0 0 3px rgba(20,184,166,0.1);
+    }
+
+    /* ── Message bubbles ── */
+    .msg-row {
+      display: flex;
+      max-width: 80%;
+    }
+
+    .msg-row.student { align-self: flex-end; }
+    .msg-row.tutor   { align-self: flex-start; }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .student .bubble {
+      background: #14B8A6;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .tutor .bubble {
+      background: #fff;
+      color: #1C1917;
+      border: 1.5px solid #E7E5E4;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* ── Typing indicator ── */
+    .typing-bubble {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 16px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #A8A29E;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30%           { transform: translateY(-6px); }
+    }
+
+    /* ── Input bar ── */
+    .input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #fff;
+      border-top: 1px solid #E7E5E4;
+      flex-shrink: 0;
+    }
+
+    #msg-input {
+      flex: 1;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 22px;
+      padding: 10px 16px;
+      font-size: 15px;
+      color: #1C1917;
+      background: #FAFAF9;
+      outline: none;
+      resize: none;
+      line-height: 1.4;
+      max-height: 120px;
+      overflow-y: auto;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    #msg-input:focus { border-color: #14B8A6; }
+    #msg-input::placeholder { color: #A8A29E; }
+
+    #send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #14B8A6;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    #send-btn:hover  { background: #0F9488; }
+    #send-btn:active { transform: scale(0.93); }
+
+    #send-btn:disabled {
+      background: #D6D3D1;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #send-btn svg { display: block; }
+
+    /* ── Bottom tab bar ── */
+    .tab-bar {
+      background: #fff;
+      border-top: 1px solid #E7E5E4;
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .tab-bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 14px;
+      text-decoration: none;
+      color: #A8A29E;
+      font-size: 11px;
+      font-weight: 500;
+      gap: 3px;
+      transition: color 0.15s;
+    }
+
+    .tab-bar-item.active { color: #14B8A6; }
+    .tab-bar-icon { font-size: 22px; line-height: 1; }
+
+    /* ── Dark-mode toggle button ── */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dark-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #E7E5E4;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .dark-toggle:hover { background: rgba(0,0,0,0.05); }
+
+    /* ── Dark mode overrides ── */
+    [data-theme="dark"] body,
+    [data-theme="dark"] .app               { background: #1A1A2E; }
+    [data-theme="dark"] header             { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .tutor-name        { color: #E5E5E5; }
+    [data-theme="dark"] .online-badge      { color: #A8A29E; }
+    [data-theme="dark"] .new-chat-btn      { color: #14B8A6; border-color: #14B8A6; }
+    [data-theme="dark"] .dark-toggle       { border-color: #3D3D5C; }
+    [data-theme="dark"] .dark-toggle:hover { background: rgba(255,255,255,0.06); }
+    [data-theme="dark"] .starters-label    { color: #A8A29E; }
+    [data-theme="dark"] .starter-btn       { background: #2D2D44; border-color: #3D3D5C; color: #E5E5E5; }
+    [data-theme="dark"] .starter-btn:hover { border-color: #14B8A6; box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
+    [data-theme="dark"] .tutor .bubble     { background: #2D2D44; border-color: #3D3D5C; color: #E5E5E5; }
+    [data-theme="dark"] .dot               { background: #5A5A7A; }
+    [data-theme="dark"] .input-bar         { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] #msg-input         { background: #1A1A2E; border-color: #3D3D5C; color: #E5E5E5; }
+    [data-theme="dark"] #msg-input::placeholder { color: #5A5A7A; }
+    [data-theme="dark"] .tab-bar           { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .tab-bar-item      { color: #A8A29E; }
+    [data-theme="dark"] .tab-bar-item.active { color: #14B8A6; }
+  </style>
+  <script>if(localStorage.getItem('sensei_dark')==='true')document.documentElement.setAttribute('data-theme','dark');</script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="tutor-info">
+      <div class="avatar">🎓</div>
+      <div class="tutor-meta">
+        <span class="tutor-name">Sensei</span>
+        <span class="online-badge">
+          <span class="online-dot"></span>
+          Online
+        </span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="dark-toggle" id="dark-toggle" aria-label="Toggle dark mode">🌙</button>
+      <button class="new-chat-btn" id="new-chat-btn">New Conversation</button>
+    </div>
+  </header>
+
+  <!-- Chat -->
+  <div class="chat-area" id="chat-area">
+
+    <!-- Conversation starters (shown on load / new chat) -->
+    <div class="starters" id="starters">
+      <span class="starters-label">Choose a topic to get started ✨</span>
+      <div class="starters-grid">
+        <button class="starter-btn" data-text="Tell me about your day">Tell me about your day</button>
+        <button class="starter-btn" data-text="Let's practice ordering food">Let's practice ordering food</button>
+        <button class="starter-btn" data-text="Help me introduce myself">Help me introduce myself</button>
+        <button class="starter-btn" data-text="I need travel phrases">I need travel phrases</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom tab bar -->
+  <nav class="tab-bar">
+    <a href="dashboard.html" class="tab-bar-item">
+      <span class="tab-bar-icon">🏠</span>
+      Dashboard
+    </a>
+    <a href="vocab.html" class="tab-bar-item">
+      <span class="tab-bar-icon">📚</span>
+      Vocab
+    </a>
+    <a href="index.html" class="tab-bar-item active">
+      <span class="tab-bar-icon">💬</span>
+      Practice
+    </a>
+    <a href="dashboard.html#progress" class="tab-bar-item">
+      <span class="tab-bar-icon">📊</span>
+      Progress
+    </a>
+  </nav>
+
+  <!-- Input bar -->
+  <div class="input-bar">
+    <textarea id="msg-input" rows="1" placeholder="Type your message…"></textarea>
+    <button id="send-btn" aria-label="Send">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+
+</div>
+
+<script>
+  const chatArea   = document.getElementById('chat-area');
+  const starters   = document.getElementById('starters');
+  const msgInput   = document.getElementById('msg-input');
+  const sendBtn    = document.getElementById('send-btn');
+  const newChatBtn = document.getElementById('new-chat-btn');
+
+  let history = [];   // [{role, content}]
+  let busy    = false;
+
+  // ── Auto-resize textarea ──────────────────────────────
+  msgInput.addEventListener('input', () => {
+    msgInput.style.height = 'auto';
+    msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+  });
+
+  // ── Send on Enter (Shift+Enter = newline) ─────────────
+  msgInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  });
+
+  sendBtn.addEventListener('click', handleSend);
+
+  // ── Conversation starters ─────────────────────────────
+  document.querySelectorAll('.starter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const text = btn.dataset.text;
+      sendMessage(text);
+    });
+  });
+
+  // ── New Conversation ──────────────────────────────────
+  newChatBtn.addEventListener('click', resetChat);
+
+  function resetChat() {
+    history = [];
+    // Remove all message rows
+    chatArea.querySelectorAll('.msg-row').forEach(el => el.remove());
+    // Re-show starters
+    starters.style.display = '';
+    msgInput.value = '';
+    msgInput.style.height = 'auto';
+  }
+
+  // ── Core send flow ────────────────────────────────────
+  function handleSend() {
+    const text = msgInput.value.trim();
+    if (!text || busy) return;
+    msgInput.value = '';
+    msgInput.style.height = 'auto';
+    sendMessage(text);
+  }
+
+  async function sendMessage(text) {
+    if (busy) return;
+
+    // Count each new conversation session (first message only)
+    if (history.length === 0) {
+      const n = parseInt(localStorage.getItem('sensei_conversations') || '0');
+      localStorage.setItem('sensei_conversations', String(n + 1));
+    }
+
+    // Hide starters once a message is sent
+    starters.style.display = 'none';
+
+    // Append student bubble
+    appendBubble('student', text);
+    history.push({ role: 'user', content: text });
+
+    // Show typing indicator
+    const typingRow = appendTyping();
+    setBusy(true);
+    scrollToBottom();
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const reply = data.reply ?? '(No response)';
+
+      typingRow.remove();
+      appendBubble('tutor', reply);
+      history.push({ role: 'assistant', content: reply });
+
+    } catch (err) {
+      typingRow.remove();
+      appendBubble('tutor', `⚠️ Sorry, something went wrong. Please try again.\n(${err.message})`);
+    } finally {
+      setBusy(false);
+      scrollToBottom();
+    }
+  }
+
+  // ── DOM helpers ───────────────────────────────────────
+  function appendBubble(role, text) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+
+    row.appendChild(bubble);
+    chatArea.appendChild(row);
+    scrollToBottom();
+    return row;
+  }
+
+  function appendTyping() {
+    const row = document.createElement('div');
+    row.className = 'msg-row tutor';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble typing-bubble';
+    bubble.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+
+    row.appendChild(bubble);
+    chatArea.appendChild(row);
+    return row;
+  }
+
+  function scrollToBottom() {
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function setBusy(state) {
+    busy = state;
+    sendBtn.disabled = state;
+    msgInput.disabled = state;
+  }
+
+  // ── Dark mode ───────────────────────────────────────
+  const darkToggle = document.getElementById('dark-toggle');
+  function applyTheme(dark) {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    darkToggle.textContent = dark ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem('sensei_dark') === 'true');
+  darkToggle.addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+    localStorage.setItem('sensei_dark', dark);
+    applyTheme(dark);
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+</script>
+
+</body>
+</html>

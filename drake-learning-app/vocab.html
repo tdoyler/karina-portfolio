@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary — Sensei</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#14B8A6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sensei">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F5F5F4;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #F5F5F4;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #fff;
+      border-bottom: 1px solid #E7E5E4;
+      flex-shrink: 0;
+      padding: 14px 18px 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #14B8A6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1C1917;
+    }
+
+    /* ── Topic tabs ── */
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #78716C;
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab.active {
+      color: #14B8A6;
+      border-bottom-color: #14B8A6;
+    }
+
+    /* ── Progress ── */
+    .progress-section {
+      padding: 14px 16px 10px;
+      flex-shrink: 0;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: #78716C;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #E7E5E4;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #14B8A6;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Card grid ── */
+    .card-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 90px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-content: start;
+    }
+
+    @media (min-width: 520px) {
+      .card-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ── Flashcard shell ── */
+    .card-wrapper {
+      perspective: 1000px;
+      height: 210px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* ── Front face ── */
+    .card-front {
+      background: #fff;
+      border: 1.5px solid #E7E5E4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .card-front.known   { border-color: #14B8A6; background: #F0FDFB; }
+    .card-front.learning { border-color: #D6D3D1; background: #FAFAF9; }
+
+    .english-word {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1C1917;
+      line-height: 1.25;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 10px;
+    }
+
+    .status-badge.known    { background: #CCFBF1; color: #0F766E; }
+    .status-badge.learning { background: #F5F5F4; color: #78716C; }
+
+    .flip-hint {
+      font-size: 11px;
+      color: #C8C4C0;
+      margin-top: 2px;
+    }
+
+    .speak-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: none;
+      border: none;
+      font-size: 15px;
+      line-height: 1;
+      padding: 4px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.4;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .speak-btn:hover  { opacity: 1; }
+    .speak-btn:active { transform: scale(0.85); }
+
+    /* ── Back face ── */
+    .card-back {
+      background: #1C1917;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 12px 12px;
+      text-align: center;
+      border-radius: 16px;
+    }
+
+    .back-content { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+    .japanese-text {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .example-sentence {
+      font-size: 11px;
+      color: #A8A29E;
+      line-height: 1.45;
+    }
+
+    .pronunciation {
+      font-size: 11px;
+      color: #14B8A6;
+      font-style: italic;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-know, .btn-learning {
+      flex: 1;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-know     { background: #14B8A6; color: #fff; }
+    .btn-know:hover { background: #0F9488; }
+
+    .btn-learning     { background: #44403C; color: #D6D3D1; }
+    .btn-learning:hover { background: #57534E; }
+
+    /* ── Bottom tab bar ── */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 680px;
+      background: #fff;
+      border-top: 1px solid #E7E5E4;
+      display: flex;
+      z-index: 100;
+    }
+
+    .tab-bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 14px;
+      text-decoration: none;
+      color: #A8A29E;
+      font-size: 11px;
+      font-weight: 500;
+      gap: 3px;
+      transition: color 0.15s;
+    }
+
+    .tab-bar-item.active { color: #14B8A6; }
+    .tab-bar-icon { font-size: 22px; line-height: 1; }
+
+    /* ── Dark-mode toggle button ── */
+    .dark-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #E7E5E4;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .dark-toggle:hover { background: rgba(0,0,0,0.05); }
+
+    /* ── Dark mode overrides ── */
+    [data-theme="dark"] body,
+    [data-theme="dark"] .app                  { background: #1A1A2E; }
+    [data-theme="dark"] header                { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .header-title         { color: #E5E5E5; }
+    [data-theme="dark"] .tab                  { color: #A8A29E; }
+    [data-theme="dark"] .tab.active           { color: #14B8A6; border-bottom-color: #14B8A6; }
+    [data-theme="dark"] .dark-toggle          { border-color: #3D3D5C; }
+    [data-theme="dark"] .dark-toggle:hover    { background: rgba(255,255,255,0.06); }
+    [data-theme="dark"] .progress-label       { color: #A8A29E; }
+    [data-theme="dark"] .progress-track       { background: #3D3D5C; }
+    [data-theme="dark"] .card-front           { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .card-front.known     { background: #1A3832; border-color: #14B8A6; }
+    [data-theme="dark"] .card-front.learning  { background: #2D2D44; border-color: #4A4A6A; }
+    [data-theme="dark"] .english-word         { color: #E5E5E5; }
+    [data-theme="dark"] .flip-hint            { color: #5A5A7A; }
+    [data-theme="dark"] .status-badge.known   { background: #0D2E28; color: #5EEAD4; }
+    [data-theme="dark"] .status-badge.learning{ background: #3A3A5A; color: #A8A29E; }
+    [data-theme="dark"] .tab-bar              { background: #2D2D44; border-color: #3D3D5C; }
+    [data-theme="dark"] .tab-bar-item         { color: #A8A29E; }
+    [data-theme="dark"] .tab-bar-item.active  { color: #14B8A6; }
+  </style>
+  <script>if(localStorage.getItem('sensei_dark')==='true')document.documentElement.setAttribute('data-theme','dark');</script>
+</head>
+<body>
+
+<div class="app">
+
+  <header>
+    <div class="header-top">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar">🎓</div>
+        <span class="header-title">Vocabulary</span>
+      </div>
+      <button class="dark-toggle" id="dark-toggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+    <div class="tabs" id="topic-tabs">
+      <button class="tab active" data-topic="greetings">Greetings</button>
+      <button class="tab" data-topic="food">Food</button>
+      <button class="tab" data-topic="travel">Travel</button>
+      <button class="tab" data-topic="business">Business</button>
+    </div>
+  </header>
+
+  <div class="progress-section">
+    <div class="progress-label" id="progress-label">0 of 8 words known</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card-grid" id="card-grid"></div>
+
+  <nav class="tab-bar">
+    <a href="dashboard.html" class="tab-bar-item">
+      <span class="tab-bar-icon">🏠</span>
+      Dashboard
+    </a>
+    <a href="vocab.html" class="tab-bar-item active">
+      <span class="tab-bar-icon">📚</span>
+      Vocab
+    </a>
+    <a href="index.html" class="tab-bar-item">
+      <span class="tab-bar-icon">💬</span>
+      Practice
+    </a>
+    <a href="dashboard.html#progress" class="tab-bar-item">
+      <span class="tab-bar-icon">📊</span>
+      Progress
+    </a>
+  </nav>
+
+</div>
+
+<script>
+const VOCAB = {
+  greetings: [
+    { en: 'Hello',         ja: 'こんにちは',         romaji: 'Kon-ni-chi-wa',          example: '"Hello! It\'s nice to meet you."' },
+    { en: 'Thank you',     ja: 'ありがとう',          romaji: 'A-ri-ga-tou',            example: '"Thank you for your help today."' },
+    { en: 'Goodbye',       ja: 'さようなら',          romaji: 'Sa-you-na-ra',           example: '"Goodbye! See you tomorrow."' },
+    { en: 'Excuse me',     ja: 'すみません',          romaji: 'Su-mi-ma-sen',           example: '"Excuse me, where is the station?"' },
+    { en: 'Please',        ja: 'お願いします',         romaji: 'O-ne-gai-shi-ma-su',     example: '"One coffee, please."' },
+    { en: 'Good morning',  ja: 'おはようございます',    romaji: 'O-ha-you go-za-i-ma-su', example: '"Good morning! Did you sleep well?"' },
+    { en: 'Good evening',  ja: 'こんばんは',          romaji: 'Kon-ban-wa',             example: '"Good evening, everyone!"' },
+    { en: 'Sorry',         ja: 'ごめんなさい',         romaji: 'Go-men-na-sai',          example: '"I am sorry I was late today."' },
+  ],
+  food: [
+    { en: 'Delicious',    ja: 'おいしい',       romaji: 'O-i-shi-i',     example: '"This ramen is so delicious!"' },
+    { en: 'Rice',         ja: 'ご飯',           romaji: 'Go-han',        example: '"I eat rice every day for lunch."' },
+    { en: 'Water',        ja: 'お水',           romaji: 'O-mi-zu',       example: '"Can I have some water, please?"' },
+    { en: 'Restaurant',   ja: 'レストラン',      romaji: 'Re-su-to-ran',  example: '"Let\'s go to that restaurant tonight."' },
+    { en: 'Tea',          ja: 'お茶',           romaji: 'O-cha',         example: '"Would you like some green tea?"' },
+    { en: 'Breakfast',    ja: '朝食',           romaji: 'Chou-sho-ku',   example: '"I always eat breakfast before work."' },
+    { en: 'Menu',         ja: 'メニュー',        romaji: 'Me-nyuu',       example: '"Can I see the menu, please?"' },
+    { en: 'Chopsticks',   ja: 'お箸',           romaji: 'O-ha-shi',      example: '"I am learning to use chopsticks."' },
+  ],
+  travel: [
+    { en: 'Train',    ja: '電車',       romaji: 'Den-sha',      example: '"The train arrives at nine o\'clock."' },
+    { en: 'Hotel',    ja: 'ホテル',      romaji: 'Ho-te-ru',     example: '"My hotel is near the station."' },
+    { en: 'Airport',  ja: '空港',       romaji: 'Ku-u-kou',     example: '"The airport is very busy today."' },
+    { en: 'Map',      ja: '地図',       romaji: 'Chi-zu',       example: '"Do you have a map of the city?"' },
+    { en: 'Ticket',   ja: '切符',       romaji: 'Ki-p-pu',      example: '"I need two tickets to Osaka."' },
+    { en: 'Where',    ja: 'どこ',       romaji: 'Do-ko',        example: '"Where is the nearest pharmacy?"' },
+    { en: 'Taxi',     ja: 'タクシー',    romaji: 'Ta-ku-shi-i',  example: '"Can you call a taxi for me?"' },
+    { en: 'Luggage',  ja: '荷物',       romaji: 'Ni-mo-tsu',    example: '"Please keep your luggage with you."' },
+  ],
+  business: [
+    { en: 'Meeting',      ja: '会議',         romaji: 'Ka-i-gi',          example: '"We have an important meeting at ten."' },
+    { en: 'Email',        ja: 'メール',        romaji: 'Me-e-ru',          example: '"Please send me an email about this."' },
+    { en: 'Presentation', ja: 'プレゼン',       romaji: 'Pu-re-zen',        example: '"My presentation is ready for tomorrow."' },
+    { en: 'Schedule',     ja: 'スケジュール',    romaji: 'Su-ke-ju-u-ru',    example: '"Can we check the schedule together?"' },
+    { en: 'Company',      ja: '会社',         romaji: 'Ka-i-sha',         example: '"I work for a small technology company."' },
+    { en: 'Report',       ja: '報告書',        romaji: 'Hou-ko-ku-sho',    example: '"The report is due on Friday."' },
+    { en: 'Client',       ja: 'クライアント',    romaji: 'Ku-ra-i-an-to',    example: '"Our client is visiting from Tokyo."' },
+    { en: 'Deadline',     ja: '締め切り',       romaji: 'Shi-me-ki-ri',     example: '"The deadline is this Monday morning."' },
+  ],
+};
+
+let currentTopic = 'greetings';
+
+const storageKey = (topic, i) => `sensei_vocab_${topic}_${i}`;
+const getStatus  = (topic, i) => localStorage.getItem(storageKey(topic, i));
+const setStatus  = (topic, i, v) => localStorage.setItem(storageKey(topic, i), v);
+
+function updateProgress(topic) {
+  const words = VOCAB[topic];
+  const known = words.filter((_, i) => getStatus(topic, i) === 'known').length;
+  const total = words.length;
+  document.getElementById('progress-label').textContent = `${known} of ${total} words known`;
+  document.getElementById('progress-fill').style.width = `${(known / total) * 100}%`;
+}
+
+function speak(text) {
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.85;
+  window.speechSynthesis.speak(utter);
+}
+
+function buildFrontHTML(word, status) {
+  return `
+    <button class="speak-btn" data-word="${word.en}" title="Listen">🔊</button>
+    <div class="english-word">${word.en}</div>
+    ${status ? `<div class="status-badge ${status}">${status === 'known' ? '✓ Know It' : '↻ Learning'}</div>` : ''}
+    <div class="flip-hint">tap to flip</div>
+  `;
+}
+
+// Build a weighted deck: 'learning' cards × 3, unseen × 1, 'known' × 1.
+// Order: learning first, unseen next, known last.
+function buildStudyDeck(topic) {
+  const learning = [], unseen = [], known = [];
+  VOCAB[topic].forEach((word, index) => {
+    const status = getStatus(topic, index);
+    const entry  = { word, index };
+    if      (status === 'learning') learning.push(entry, { ...entry }, { ...entry });
+    else if (status === 'known')    known.push(entry);
+    else                            unseen.push(entry);
+  });
+  return [...learning, ...unseen, ...known];
+}
+
+function renderCards(topic) {
+  const grid = document.getElementById('card-grid');
+  grid.innerHTML = '';
+
+  buildStudyDeck(topic).forEach(({ word, index }, slot) => {
+    const status = getStatus(topic, index);
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'card-wrapper';
+    wrapper.innerHTML = `
+      <div class="card-inner" id="ci-${slot}" data-index="${index}">
+        <div class="card-face card-front ${status || ''}" id="cf-${slot}">
+          ${buildFrontHTML(word, status)}
+        </div>
+        <div class="card-face card-back">
+          <div class="back-content">
+            <div class="japanese-text">${word.ja}</div>
+            <div class="example-sentence">${word.example}</div>
+            <div class="pronunciation">${word.romaji}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-know"     data-i="${index}">Know It ✓</button>
+            <button class="btn-learning" data-i="${index}">Still Learning</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    wrapper.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      document.getElementById(`ci-${slot}`).classList.toggle('flipped');
+    });
+
+    wrapper.querySelector('.btn-know').addEventListener('click', e => {
+      e.stopPropagation();
+      recordResult(topic, index, 'known');
+    });
+
+    wrapper.querySelector('.btn-learning').addEventListener('click', e => {
+      e.stopPropagation();
+      recordResult(topic, index, 'learning');
+    });
+
+    grid.appendChild(wrapper);
+  });
+}
+
+function recordResult(topic, index, status) {
+  setStatus(topic, index, status);
+
+  // Flip back every copy of this word (there may be up to 3)
+  document.querySelectorAll(`[data-index="${index}"]`).forEach(ci => {
+    ci.classList.remove('flipped');
+  });
+
+  // Re-render after the flip-back animation so the deck reorders itself
+  setTimeout(() => {
+    renderCards(topic);
+    updateProgress(topic);
+  }, 300);
+}
+
+document.getElementById('topic-tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  currentTopic = tab.dataset.topic;
+  renderCards(currentTopic);
+  updateProgress(currentTopic);
+});
+
+renderCards(currentTopic);
+updateProgress(currentTopic);
+
+// Single delegated listener — survives topic switches and card refreshes
+document.getElementById('card-grid').addEventListener('click', e => {
+  const btn = e.target.closest('.speak-btn');
+  if (!btn) return;
+  e.stopPropagation();
+  speak(btn.dataset.word);
+});
+
+// ── Dark mode ─────────────────────────────────────────
+const darkToggle = document.getElementById('dark-toggle');
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  darkToggle.textContent = dark ? '☀️' : '🌙';
+}
+applyTheme(localStorage.getItem('sensei_dark') === 'true');
+darkToggle.addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+  localStorage.setItem('sensei_dark', dark);
+  applyTheme(dark);
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
